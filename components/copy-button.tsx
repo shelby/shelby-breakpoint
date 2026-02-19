@@ -21,10 +21,14 @@ export default function CopyButton({ text }: { text: string }) {
     <Button
       size="icon"
       variant="outline"
-      onClick={() => {
-        navigator.clipboard.writeText(text);
-        toast.success("Copied to clipboard!");
-        setIsCopied(true);
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast.success("Copied to clipboard!");
+          setIsCopied(true);
+        } catch {
+          toast.error("Failed to copy to clipboard");
+        }
       }}
       disabled={isCopied}
     >
