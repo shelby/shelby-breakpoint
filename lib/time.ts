@@ -29,13 +29,16 @@ export function formatDistanceToNow(date: Date): string {
     return `${diffInDays}d ago`;
   }
 
+  // Each branch is bounded by the divisor of the next unit, otherwise ages
+  // that fall between two units round down to zero: at 28 days the week
+  // branch is already exhausted while 28 / 30 is still 0 months.
   const diffInWeeks = Math.floor(diffInDays / 7);
-  if (diffInWeeks < 4) {
+  if (diffInDays < 30) {
     return `${diffInWeeks}w ago`;
   }
 
   const diffInMonths = Math.floor(diffInDays / 30);
-  if (diffInMonths < 12) {
+  if (diffInDays < 365) {
     return `${diffInMonths}mo ago`;
   }
 
