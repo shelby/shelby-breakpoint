@@ -1,4 +1,5 @@
 import { startSignInLegacy, verifySignInLegacy } from "@/actions/auth";
+import { getBaseLikeStatusQueryKey } from "@/queries/useLikeStatus";
 import { getBaseUserQueryKey } from "@/queries/useUser";
 import { getSignInPublicKeyScheme } from "@aptos-labs/siwa";
 import {
@@ -54,7 +55,14 @@ export default function useSignIn({
       return await verifySignInLegacy(serializedOutput);
     },
     onSuccess: async (data, variables, context, mutation) => {
-      await queryClient.invalidateQueries({ queryKey: getBaseUserQueryKey() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: getBaseUserQueryKey() }),
+        // Like status is derived from the session on the server, so it has to
+        // be refetched for the account that just signed in.
+        queryClient.invalidateQueries({
+          queryKey: getBaseLikeStatusQueryKey(),
+        }),
+      ]);
       onSuccess?.(data, variables, context, mutation);
     },
     ...options,
