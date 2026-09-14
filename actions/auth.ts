@@ -72,8 +72,13 @@ export const verifySignInLegacy = async (
   const siwaCookie = requestCookies.get(SIWA_COOKIE_NAME);
   if (!siwaCookie) throw new Error("Cookie not found in request");
 
-  const expectedInput = JSON.parse(siwaCookie.value) as AptosSignInInput &
-    AptosSignInBoundFields;
+  let expectedInput: AptosSignInInput & AptosSignInBoundFields;
+  try {
+    expectedInput = JSON.parse(siwaCookie.value) as AptosSignInInput &
+      AptosSignInBoundFields;
+  } catch {
+    throw new Error("Invalid sign-in session: corrupted cookie");
+  }
   const deserializedOutput = await deserializeLegacySignInOutput(
     serializedOutput
   );

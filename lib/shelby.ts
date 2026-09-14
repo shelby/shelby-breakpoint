@@ -16,7 +16,8 @@ export const createShelbyDownloadURL = (
   account: AccountAddressInput,
   blobName: string
 ) => {
+  const encodedName = encodeURIComponent(blobName);
   return `https://api.shelbynet.shelby.xyz/shelby/v1/blobs/${AccountAddress.from(
     account
-  ).toString()}/${blobName}`;
+  ).toString()}/${encodedName}`;
 };
